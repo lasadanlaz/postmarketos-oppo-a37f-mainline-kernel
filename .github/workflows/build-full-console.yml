@@ -84,6 +84,11 @@ jobs:
           echo "Using pmaports path: $PMAPORTS"
           rm -rf "$PMAPORTS"
           git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git "$PMAPORTS"
+          # Nura pmbootstrap validates pmaports remote; keep pmos content but satisfy remote check.
+          cd "$PMAPORTS"
+          git remote set-url origin https://gitlab.nura.eco/nura/pmaports.git
+          git remote -v
+          cd -
           mkdir -p "$PMAPORTS/device/testing"
           cp -rv device-oppo-a37f "$PMAPORTS/device/testing/"
           cp -rv firmware-oppo-a37f "$PMAPORTS/device/testing/"
