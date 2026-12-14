@@ -94,6 +94,10 @@ jobs:
           cp -rv firmware-oppo-a37f "$PMAPORTS/device/testing/"
           cp -rv linux-postmarketos-qcom-msm8916 "$PMAPORTS/device/testing/"
 
+          # Compatibility tweaks for Nura/pmaports naming differences
+          sed -i '/\bpd-mapper\b/d' "$PMAPORTS/device/testing/device-oppo-a37f/APKBUILD" || true
+          sed -i '/\btqftpserv\b/d' "$PMAPORTS/device/testing/device-oppo-a37f/APKBUILD" || true"
+
       - name: Update checksums (best-effort)
         continue-on-error: true
         run: |
