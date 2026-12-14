@@ -1,0 +1,131 @@
+name: Build full postmarketOS (Oppo A37f, console/TTY)
+
+on:
+  workflow_dispatch:
+    inputs:
+      extra_packages:
+        description: "Comma-separated extra packages to include"
+        required: false
+        default: "openssh,tmux,vim,nano,less,curl,wget,git,htop,fastfetch,rfkill,usbutils,util-linux,shadow"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Free disk space
+        run: |
+          set -eux
+          sudo rm -rf /usr/share/dotnet \
+                      /opt/ghc \
+                      /usr/local/lib/android \
+                      /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost || true
+          sudo docker image prune -af || true
+          df -h
+
+      - name: Checkout port repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo apt-get install -y \
+            git python3 python3-pip python3-venv python3-tomli \
+            openssl sudo procps kpartx \
+            qemu-user-static binfmt-support \
+            android-sdk-libsparse-utils
+          python3 -m pip install --user --upgrade pip
+          python3 -m pip install --user "pmbootstrap>=3.0.0"
+
+      - name: Show pmbootstrap version
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap --version
+
+      - name: Initialize pmbootstrap (non-interactive baseline)
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          # Create initial config/pmaports checkout. Defaults are accepted, then overridden below.
+          yes "" | pmbootstrap init
+
+      - name: Configure pmbootstrap (Oppo A37f, UI none/TTY, extra packages)
+        env:
+          EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages || 'openssh,tmux,vim,nano,less,curl,wget,git,htop,fastfetch,rfkill,usbutils,util-linux,shadow' }}
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+
+          pmbootstrap config device oppo-a37f
+          pmbootstrap config ui none
+          pmbootstrap config arch aarch64
+          pmbootstrap config kernel ""
+          pmbootstrap config hostname pmos-a37f
+          pmbootstrap config user user
+          pmbootstrap config extra_packages "$EXTRA_PACKAGES"
+          pmbootstrap config auto_zap_misconfigured_chroots yes
+          pmbootstrap config build_pkgs_on_install yes
+
+          echo "=== pmbootstrap config ==="
+          pmbootstrap config
+
+      - name: Copy device/kernel/firmware ports into pmaports
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          PMAPORTS="$(pmbootstrap config aports)"
+          echo "Using pmaports: $PMAPORTS"
+          mkdir -p "$PMAPORTS/device/testing"
+          cp -rv device-oppo-a37f "$PMAPORTS/device/testing/"
+          cp -rv firmware-oppo-a37f "$PMAPORTS/device/testing/"
+          cp -rv linux-postmarketos-qcom-msm8916 "$PMAPORTS/device/testing/"
+
+      - name: Update checksums
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap checksum device-oppo-a37f firmware-oppo-a37f linux-postmarketos-qcom-msm8916
+
+      - name: Build packages
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap build device-oppo-a37f
+
+      - name: Build image (split, no UI/console)
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap install --split --password 147147
+
+      - name: Export images
+        run: |
+          set -eux
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap export
+          echo "=== Exported files ==="
+          ls -lah /tmp/postmarketOS-export || true
+
+      - name: Prepare TWRP installer zip
+        run: |
+          set -eux
+          mkdir -p twrp_installer/pmos_boot
+          cp -v /tmp/postmarketOS-export/vmlinuz twrp_installer/pmos_boot/
+          cp -v /tmp/postmarketOS-export/initramfs twrp_installer/pmos_boot/
+          cp -v /tmp/postmarketOS-export/dtbs/msm8916-oppo-a37.dtb twrp_installer/pmos_boot/
+          cd twrp_installer
+          zip -r9 ../pmos-oppo-a37f-installer-console.zip META-INF lk2nd.img pmos_boot
+          cd ..
+          ls -lah pmos-oppo-a37f-installer-console.zip
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmos-oppo-a37f-console-build
+          if-no-files-found: error
+          path: |
+            /tmp/postmarketOS-export/*
+            pmos-oppo-a37f-installer-console.zip
