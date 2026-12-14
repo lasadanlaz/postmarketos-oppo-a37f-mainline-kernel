@@ -72,7 +72,8 @@ jobs:
           pmbootstrap config extra_packages "$EXTRA_PACKAGES"
           pmbootstrap config auto_zap_misconfigured_chroots yes
           pmbootstrap config build_pkgs_on_install yes
-          pmbootstrap config systemd never
+          # This port is OpenRC-style (init.d scripts). Avoid systemd selection.
+          pmbootstrap config service_manager openrc || true
 
           echo "=== pmbootstrap config ==="
           pmbootstrap config
