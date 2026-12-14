@@ -87,11 +87,14 @@ jobs:
           cp -rv firmware-oppo-a37f "$PMAPORTS/device/testing/"
           cp -rv linux-postmarketos-qcom-msm8916 "$PMAPORTS/device/testing/"
 
-      - name: Update checksums
+      - name: Update checksums (best-effort)
+        continue-on-error: true
         run: |
           set -eux
           export PATH="$HOME/.local/bin:$PATH"
-          pmbootstrap checksum device-oppo-a37f firmware-oppo-a37f linux-postmarketos-qcom-msm8916
+          pmbootstrap checksum device-oppo-a37f || true
+          pmbootstrap checksum firmware-oppo-a37f || true
+          pmbootstrap checksum linux-postmarketos-qcom-msm8916 || true
 
       - name: Build packages
         run: |
