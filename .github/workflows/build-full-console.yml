@@ -6,7 +6,7 @@ on:
       extra_packages:
         description: "Comma-separated extra packages to include"
         required: false
-        default: "openssh,tmux,vim,nano,less,curl,wget,git,htop,fastfetch,rfkill,usbutils,util-linux,shadow"
+        default: "openssh,tmux,vim,nano,less,curl,wget,git,htop,usbutils,util-linux,shadow"
 
 jobs:
   build:
@@ -59,7 +59,7 @@ jobs:
 
       - name: Configure pmbootstrap (Oppo A37f, UI none/TTY, extra packages)
         env:
-          EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages || 'openssh,tmux,vim,nano,less,curl,wget,git,htop,fastfetch,rfkill,usbutils,util-linux,shadow' }}
+          EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages || 'openssh,tmux,vim,nano,less,curl,wget,git,htop,usbutils,util-linux,shadow' }}
         run: |
           set -eux
           export PATH="$HOME/.local/bin:$PATH"
