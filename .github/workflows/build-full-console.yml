@@ -96,7 +96,7 @@ jobs:
 
           # Compatibility tweaks for Nura/pmaports naming differences
           sed -i '/\bpd-mapper\b/d' "$PMAPORTS/device/testing/device-oppo-a37f/APKBUILD" || true
-          sed -i '/\btqftpserv\b/d' "$PMAPORTS/device/testing/device-oppo-a37f/APKBUILD" || true"
+          sed -i '/\btqftpserv\b/d' "$PMAPORTS/device/testing/device-oppo-a37f/APKBUILD" || true
 
       - name: Update checksums (best-effort)
         continue-on-error: true
