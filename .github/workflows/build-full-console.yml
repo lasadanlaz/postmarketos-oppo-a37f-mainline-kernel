@@ -72,6 +72,7 @@ jobs:
           pmbootstrap config extra_packages "$EXTRA_PACKAGES"
           pmbootstrap config auto_zap_misconfigured_chroots yes
           pmbootstrap config build_pkgs_on_install yes
+          pmbootstrap config systemd never
 
           echo "=== pmbootstrap config ==="
           pmbootstrap config
@@ -113,17 +114,12 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           pmbootstrap --details-to-stdout build device-oppo-a37f
 
-      - name: Dump pmbootstrap log on failure
-        if: failure()
-        run: |
-          echo "=== pmbootstrap log tail ==="
-          tail -n 300 ~/.local/var/pmbootstrap/log.txt || true
 
       - name: Build image (split, no UI/console)
         run: |
           set -eux
           export PATH="$HOME/.local/bin:$PATH"
-          pmbootstrap install --split --password 147147
+          pmbootstrap --details-to-stdout install --split --password 147147
 
       - name: Export images
         run: |
@@ -153,3 +149,9 @@ jobs:
           path: |
             /tmp/postmarketOS-export/*
             pmos-oppo-a37f-installer-console.zip
+
+      - name: Dump pmbootstrap log on failure
+        if: failure()
+        run: |
+          echo "=== pmbootstrap log tail ==="
+          tail -n 400 ~/.local/var/pmbootstrap/log.txt || true
