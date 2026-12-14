@@ -76,12 +76,14 @@ jobs:
           echo "=== pmbootstrap config ==="
           pmbootstrap config
 
-      - name: Copy device/kernel/firmware ports into pmaports
+      - name: Use postmarketOS pmaports and copy ports
         run: |
           set -eux
           export PATH="$HOME/.local/bin:$PATH"
           PMAPORTS="$(pmbootstrap config aports)"
-          echo "Using pmaports: $PMAPORTS"
+          echo "Using pmaports path: $PMAPORTS"
+          rm -rf "$PMAPORTS"
+          git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git "$PMAPORTS"
           mkdir -p "$PMAPORTS/device/testing"
           cp -rv device-oppo-a37f "$PMAPORTS/device/testing/"
           cp -rv firmware-oppo-a37f "$PMAPORTS/device/testing/"
