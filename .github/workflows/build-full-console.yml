@@ -66,7 +66,6 @@ jobs:
 
           pmbootstrap config device oppo-a37f
           pmbootstrap config ui none
-          pmbootstrap config arch aarch64
           pmbootstrap config kernel ""
           pmbootstrap config hostname pmos-a37f
           pmbootstrap config user user
