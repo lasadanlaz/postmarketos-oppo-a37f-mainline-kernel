@@ -38,10 +38,15 @@ jobs:
             qemu-user-binfmt binfmt-support \
             android-sdk-libsparse-utils
           python3 -m pip install --user --upgrade pip
-          python3 -m pip install --user "pmbootstrap>=3.0.0"
 
-      - name: Show pmbootstrap version
+      - name: Install pmbootstrap (from source)
         run: |
+          set -eux
+          git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap"
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
+          chmod +x "$HOME/pmbootstrap/pmbootstrap.py"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.local/bin:$PATH"
           pmbootstrap --version
 
