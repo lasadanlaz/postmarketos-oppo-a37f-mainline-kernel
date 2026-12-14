@@ -111,7 +111,13 @@ jobs:
         run: |
           set -eux
           export PATH="$HOME/.local/bin:$PATH"
-          pmbootstrap build device-oppo-a37f
+          pmbootstrap --details-to-stdout build device-oppo-a37f
+
+      - name: Dump pmbootstrap log on failure
+        if: failure()
+        run: |
+          echo "=== pmbootstrap log tail ==="
+          tail -n 300 ~/.local/var/pmbootstrap/log.txt || true
 
       - name: Build image (split, no UI/console)
         run: |
